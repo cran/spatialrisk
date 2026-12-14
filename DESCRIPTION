@@ -1,7 +1,7 @@
 Package: spatialrisk
 Type: Package
 Title: Spatial Concentration and Radius-Based Risk Calculations
-Version: 0.8.4
+Version: 0.8.5
 Authors@R: c(person("Martin", "Haringa", role = c("aut", "cre"), 
     email = "mtharinga@gmail.com"))
 Author: Martin Haringa [aut, cre]
@@ -9,7 +9,10 @@ Maintainer: Martin Haringa <mtharinga@gmail.com>
 BugReports: https://github.com/mharinga/spatialrisk/issues
 Description: Provides computational building blocks for fixed-radius spatial 
     aggregation, weighted circle-placement problems, hotspot detection, and 
-    polygon-based spatial summaries. The package focuses on efficient 
+    polygon-based spatial summaries. It also provides point exposure
+    preparation, data quality reports, risk zone assignment, and raster
+    hazard intensity extraction, vulnerability curves and conditional expected
+    damage modelling. The package focuses on efficient
     determination of the sum of observations within a given radius, identifying 
     areas of high local concentration, and aggregating point data to polygon 
     geometries. These methods are useful for applications such as insurance, 
@@ -22,17 +25,18 @@ License: GPL (>= 2)
 URL: https://github.com/mharinga/spatialrisk,
         https://mharinga.github.io/spatialrisk/
 LazyData: true
+LazyDataCompression: xz
 LinkingTo: Rcpp, RcppProgress
 Depends: R (>= 4.1.0)
 Imports: data.table, dplyr, fs, lifecycle, Rcpp, RcppProgress, rlang,
         sf, terra, units
 Encoding: UTF-8
-Suggests: classInt, colourvalues, GenSA, geohashTools, ggplot2, knitr,
-        leafem, leafgl, leaflet, mapview, mgcv, rmarkdown, testthat,
-        tmap, vroom
+Suggests: classInt, colourvalues, GenSA, geohashTools, ggplot2,
+        htmltools, htmlwidgets, knitr, leafem, leafgl, leaflet,
+        mapview, mgcv, rmarkdown, testthat, tmap, vroom
 VignetteBuilder: knitr
 Config/roxygen2/version: 8.1.0
 NeedsCompilation: yes
-Packaged: 2026-10-16 12:07:23 UTC; martin
+Packaged: 2026-12-14 10:33:04 UTC; martin
 Repository: CRAN
-Date/Publication: 2026-10-16 13:10:02 UTC
+Date/Publication: 2026-12-14 11:00:02 UTC

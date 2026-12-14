@@ -152,3 +152,28 @@ province_summary <- summarise_points_by_polygon(
 
 sf::st_drop_geometry(province_summary)[, c("areaname", "amount_sum")]
 
+## ----footprint-bounds---------------------------------------------------------
+if (utils::compareVersion(sf::sf_extSoftVersion()[["GEOS"]], "3.8.0") >= 0) {
+  geometry <- sf::st_as_sfc(c(
+    "POLYGON ((125000 450000, 125020 450000, 125020 450010, 125000 450010, 125000 450000))",
+    "POLYGON ((125030 450000, 125050 450000, 125050 450020, 125030 450020, 125030 450000))"
+  ), crs = 28992)
+  footprints <- sf::st_sf(amount = c(70, 90), geometry = geometry)
+  disks <- polygon_to_disk(footprints)
+  fit <- concentration_hotspot(disks, "amount", radius = 15, cell_size = 8,
+                               object_radius = "object_radius", progress = FALSE)
+  stopifnot(identical(attr(fit, "refinement_methods"), "pair_intersections"))
+  lower <- radius_sum(fit$hotspots, footprints, "amount", radius = 15,
+                      progress = FALSE)$radius_sum
+  upper <- fit$hotspots$amount_sum
+  c(lower = lower, upper = upper)
+}
+
+## ----footprint-net------------------------------------------------------------
+net_accumulation <- function(gross, attachment, limit) {
+  gross - pmin(limit, pmax(0, gross - attachment))
+}
+if (exists("upper") && exists("lower")) {
+  net_accumulation(c(lower = lower, upper = upper), attachment = 120, limit = 30)
+}
+

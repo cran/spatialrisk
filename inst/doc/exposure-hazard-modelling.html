@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Exposure and hazard modelling</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Exposure and hazard modelling</h1>
+
+
+
+<div id="independent-building-blocks" class="section level2">
+<h2>Independent building blocks</h2>
+<p>Exposure preparation, hazard metadata and spatial extraction answer
+different questions. <code>spatialrisk</code> keeps them separate: an
+exposure remains an ordinary <code>sf</code> object, while a hazard
+layer combines a <code>terra</code> raster with metadata. Neither object
+is a catastrophe event or loss model. This example uses only small
+synthetic data and needs no internet access.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(spatialrisk)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">library</span>(sf)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="fu">library</span>(terra)</span></code></pre></div>
+</div>
+<div id="prepare-a-portfolio" class="section level2">
+<h2>Prepare a portfolio</h2>
+<p>The four locations below carry EUR 400,000 of total sum insured.
+Coordinates in a data frame use EPSG:4326 unless another input
+<code>crs</code> is specified. The <code>lon</code> and <code>lat</code>
+arguments can also name projected x/y columns.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>portfolio <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>  <span class="at">exposure_id =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>,</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>  <span class="at">location_id =</span> <span class="fu">paste0</span>(<span class="st">&quot;location-&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>),</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>  <span class="at">lon =</span> <span class="fu">c</span>(<span class="fl">6.25</span>, <span class="fl">6.75</span>, <span class="fl">6.25</span>, <span class="fl">6.75</span>),</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>  <span class="at">lat =</span> <span class="fu">c</span>(<span class="fl">53.75</span>, <span class="fl">53.75</span>, <span class="fl">53.25</span>, <span class="fl">53.25</span>),</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>  <span class="at">sum_insured =</span> <span class="fu">rep</span>(<span class="dv">100000</span>, <span class="dv">4</span>),</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>  <span class="at">currency =</span> <span class="st">&quot;EUR&quot;</span>,</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>  <span class="at">occupancy =</span> <span class="fu">c</span>(<span class="st">&quot;residential&quot;</span>, <span class="st">&quot;office&quot;</span>, <span class="st">&quot;retail&quot;</span>, <span class="st">&quot;residential&quot;</span>)</span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>)</span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a>exposure <span class="ot">&lt;-</span> <span class="fu">prepare_exposure</span>(portfolio)</span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a>exposure</span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="co">#&gt; Simple feature collection with 4 features and 7 fields</span></span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a><span class="co">#&gt; Geometry type: POINT</span></span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a><span class="co">#&gt; Dimension:     XY</span></span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a><span class="co">#&gt; Bounding box:  xmin: 6.25 ymin: 53.25 xmax: 6.75 ymax: 53.75</span></span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a><span class="co">#&gt; Geodetic CRS:  WGS 84</span></span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a><span class="co">#&gt;   exposure_id location_id  lon   lat sum_insured currency   occupancy</span></span>
+<span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a><span class="co">#&gt; 1           1  location-1 6.25 53.75       1e+05      EUR residential</span></span>
+<span id="cb2-19"><a href="#cb2-19" tabindex="-1"></a><span class="co">#&gt; 2           2  location-2 6.75 53.75       1e+05      EUR      office</span></span>
+<span id="cb2-20"><a href="#cb2-20" tabindex="-1"></a><span class="co">#&gt; 3           3  location-3 6.25 53.25       1e+05      EUR      retail</span></span>
+<span id="cb2-21"><a href="#cb2-21" tabindex="-1"></a><span class="co">#&gt; 4           4  location-4 6.75 53.25       1e+05      EUR residential</span></span>
+<span id="cb2-22"><a href="#cb2-22" tabindex="-1"></a><span class="co">#&gt;             geometry</span></span>
+<span id="cb2-23"><a href="#cb2-23" tabindex="-1"></a><span class="co">#&gt; 1 POINT (6.25 53.75)</span></span>
+<span id="cb2-24"><a href="#cb2-24" tabindex="-1"></a><span class="co">#&gt; 2 POINT (6.75 53.75)</span></span>
+<span id="cb2-25"><a href="#cb2-25" tabindex="-1"></a><span class="co">#&gt; 3 POINT (6.25 53.25)</span></span>
+<span id="cb2-26"><a href="#cb2-26" tabindex="-1"></a><span class="co">#&gt; 4 POINT (6.75 53.25)</span></span></code></pre></div>
+<p>All original attributes and rows are retained.
+<code>exposure_id</code> must be unique when supplied; otherwise it is
+generated in row order. Multiple exposures can share a location or
+policy. No insurance attributes are mandatory for spatial extraction, so
+a minimal table of coordinates is also sufficient.</p>
+</div>
+<div id="assess-data-quality" class="section level2">
+<h2>Assess data quality</h2>
+<p><code>check_exposure()</code> returns a data frame, making it
+suitable for automated quality checks as well as manual inspection.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>report <span class="ot">&lt;-</span> <span class="fu">check_exposure</span>(exposure)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>report[, <span class="fu">c</span>(<span class="st">&quot;check&quot;</span>, <span class="st">&quot;severity&quot;</span>, <span class="st">&quot;n_affected&quot;</span>, <span class="st">&quot;passed&quot;</span>)]</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co">#&gt;                     check severity n_affected passed</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt; 1            column_names    error          0   TRUE</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">#&gt; 2                     crs    error          0   TRUE</span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co">#&gt; 3           geometry_type    error          0   TRUE</span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">#&gt; 4          geometry_empty    error          0   TRUE</span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt; 5    coordinate_dimension    error          0   TRUE</span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt; 6     coordinates_missing    error          0   TRUE</span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">#&gt; 7  coordinates_non_finite    error          0   TRUE</span></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="co">#&gt; 8        coordinate_range    error          0   TRUE</span></span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="co">#&gt; 9    exposure_id_presence     info          0   TRUE</span></span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="co">#&gt; 10       exposure_id_type    error          0   TRUE</span></span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="co">#&gt; 11    exposure_id_missing    error          0   TRUE</span></span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a><span class="co">#&gt; 12  exposure_id_duplicate    error          0   TRUE</span></span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a><span class="co">#&gt; 13       sum_insured_type    error          0   TRUE</span></span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a><span class="co">#&gt; 14    sum_insured_missing  warning          0   TRUE</span></span>
+<span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a><span class="co">#&gt; 15   sum_insured_negative    error          0   TRUE</span></span>
+<span id="cb3-19"><a href="#cb3-19" tabindex="-1"></a><span class="co">#&gt; 16 sum_insured_non_finite    error          0   TRUE</span></span>
+<span id="cb3-20"><a href="#cb3-20" tabindex="-1"></a><span class="co">#&gt; 17       currency_missing  warning          0   TRUE</span></span>
+<span id="cb3-21"><a href="#cb3-21" tabindex="-1"></a></span>
+<span id="cb3-22"><a href="#cb3-22" tabindex="-1"></a>incomplete <span class="ot">&lt;-</span> portfolio</span>
+<span id="cb3-23"><a href="#cb3-23" tabindex="-1"></a>incomplete<span class="sc">$</span>sum_insured[<span class="dv">1</span>] <span class="ot">&lt;-</span> <span class="cn">NA_real_</span></span>
+<span id="cb3-24"><a href="#cb3-24" tabindex="-1"></a>report <span class="ot">&lt;-</span> <span class="fu">check_exposure</span>(incomplete)</span>
+<span id="cb3-25"><a href="#cb3-25" tabindex="-1"></a>report[<span class="sc">!</span>report<span class="sc">$</span>passed, ]</span>
+<span id="cb3-26"><a href="#cb3-26" tabindex="-1"></a><span class="co">#&gt;                  check severity n_affected passed</span></span>
+<span id="cb3-27"><a href="#cb3-27" tabindex="-1"></a><span class="co">#&gt; 13 sum_insured_missing  warning          1  FALSE</span></span>
+<span id="cb3-28"><a href="#cb3-28" tabindex="-1"></a><span class="co">#&gt;                                                         message</span></span>
+<span id="cb3-29"><a href="#cb3-29" tabindex="-1"></a><span class="co">#&gt; 13 sum_insured contains missing amounts; these are not imputed.</span></span></code></pre></div>
+<p>Missing monetary amounts or currency information are warnings, not a
+reason to discard a location. Invalid coordinates, duplicated
+identifiers, negative amounts and inconsistent supplied validity dates
+are errors. <code>prepare_exposure()</code> stops on errors but does not
+remove or impute records. Missing validity endpoints are treated as
+open-ended intervals.</p>
+</div>
+<div id="construct-a-synthetic-flood-hazard" class="section level2">
+<h2>Construct a synthetic flood hazard</h2>
+<p>The raster values are inundation depths in metres. A measured zero
+means no inundation at that cell; <code>NA</code> would mean unknown or
+missing intensity.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>r <span class="ot">&lt;-</span> <span class="fu">rast</span>(<span class="at">nrows =</span> <span class="dv">2</span>, <span class="at">ncols =</span> <span class="dv">2</span>, <span class="at">xmin =</span> <span class="dv">6</span>, <span class="at">xmax =</span> <span class="dv">7</span>,</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>          <span class="at">ymin =</span> <span class="dv">53</span>, <span class="at">ymax =</span> <span class="dv">54</span>, <span class="at">crs =</span> <span class="st">&quot;EPSG:4326&quot;</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="fu">values</span>(r) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.5</span>, <span class="dv">1</span>, <span class="dv">2</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="fu">names</span>(r) <span class="ot">&lt;-</span> <span class="st">&quot;depth&quot;</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>flood <span class="ot">&lt;-</span> <span class="fu">hazard_layer</span>(</span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>  r, <span class="at">peril =</span> <span class="st">&quot;flood&quot;</span>, <span class="at">intensity_measure =</span> <span class="st">&quot;depth&quot;</span>, <span class="at">unit =</span> <span class="st">&quot;m&quot;</span>,</span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>  <span class="at">scenario_id =</span> <span class="st">&quot;synthetic_flood_rp200&quot;</span>, <span class="at">return_period =</span> <span class="dv">200</span>,</span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a>  <span class="at">source =</span> <span class="st">&quot;Synthetic illustration&quot;</span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a>)</span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="fu">print</span>(flood)</span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="co">#&gt; &lt;spatialrisk_hazard&gt;</span></span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a><span class="co">#&gt;   peril: flood</span></span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="co">#&gt;   intensity_measure: depth</span></span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a><span class="co">#&gt;   unit: m</span></span>
+<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a><span class="co">#&gt;   scenario_id: synthetic_flood_rp200</span></span>
+<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a><span class="co">#&gt;   return_period: 200</span></span>
+<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a><span class="co">#&gt;   source: Synthetic illustration</span></span>
+<span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a><span class="co">#&gt;   data_type: continuous</span></span>
+<span id="cb4-20"><a href="#cb4-20" tabindex="-1"></a><span class="co">#&gt;   dimensions: 2 rows x 2 columns x 1 layers</span></span>
+<span id="cb4-21"><a href="#cb4-21" tabindex="-1"></a><span class="co">#&gt;   extent (xmin, xmax, ymin, ymax): 6, 7, 53, 54</span></span>
+<span id="cb4-22"><a href="#cb4-22" tabindex="-1"></a><span class="co">#&gt;   resolution: 0.5 x 0.5</span></span>
+<span id="cb4-23"><a href="#cb4-23" tabindex="-1"></a><span class="co">#&gt;   CRS: EPSG:4326 WGS 84</span></span></code></pre></div>
+<p>The return period describes the supplied hazard map. It does not by
+itself define the annual probability of a spatially coherent catastrophe
+event. Units and intensity measures are descriptive metadata, not
+automatic conversion rules. The same constructor can describe hail
+diameter, wind gust speed or other user-supplied intensity measures.</p>
+<p>For real applications, <code>read_hazard()</code> opens a file
+through <code>terra::rast()</code> without reading its entire contents
+into memory:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>flood <span class="ot">&lt;-</span> <span class="fu">read_hazard</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  <span class="st">&quot;flood_depth_rp200.tif&quot;</span>, <span class="at">peril =</span> <span class="st">&quot;flood&quot;</span>, <span class="at">intensity_measure =</span> <span class="st">&quot;depth&quot;</span>,</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>  <span class="at">unit =</span> <span class="st">&quot;m&quot;</span>, <span class="at">return_period =</span> <span class="dv">200</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>)</span></code></pre></div>
+<p>GeoTIFF and NetCDF support depends on the local terra/GDAL
+installation. For NetCDF with multiple subdatasets, select the intended
+dataset in terra or use a GDAL dataset string. No data provider,
+catalogue or download is required.</p>
+</div>
+<div id="extract-hazard-intensity" class="section level2">
+<h2>Extract hazard intensity</h2>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>result <span class="ot">&lt;-</span> exposure <span class="sc">|&gt;</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>  <span class="fu">add_hazard_intensity</span>(flood, <span class="at">output_col =</span> <span class="st">&quot;flood_depth&quot;</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="fu">st_drop_geometry</span>(result)[, <span class="fu">c</span>(<span class="st">&quot;exposure_id&quot;</span>, <span class="st">&quot;sum_insured&quot;</span>, <span class="st">&quot;flood_depth&quot;</span>)]</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#&gt;   exposure_id sum_insured flood_depth</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt; 1           1       1e+05         0.0</span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#&gt; 2           2       1e+05         0.5</span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co">#&gt; 3           3       1e+05         1.0</span></span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="co">#&gt; 4           4       1e+05         2.0</span></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(<span class="fu">as.numeric</span>(result<span class="sc">$</span>flood_depth), <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.5</span>, <span class="dv">1</span>, <span class="dv">2</span>)))</span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">sum</span>(result<span class="sc">$</span>sum_insured) <span class="sc">==</span> <span class="dv">400000</span>)</span></code></pre></div>
+<p>The default <code>method = &quot;simple&quot;</code> takes the value of the
+containing cell. <code>method = &quot;bilinear&quot;</code> interpolates suitable
+continuous rasters using terra’s interpolation rules. Bilinear
+interpolation is rejected for categorical hazard layers or rasters with
+category tables. Missing values and locations outside the raster remain
+<code>NA</code>; they are never replaced by zero.</p>
+<p>A plain <code>SpatRaster</code> can be passed directly when metadata
+are unnecessary. For multiple layers, select one explicitly by name or
+index:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>stack <span class="ot">&lt;-</span> <span class="fu">c</span>(r, r <span class="sc">*</span> <span class="dv">10</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="fu">names</span>(stack) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;depth&quot;</span>, <span class="st">&quot;alternative&quot;</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>alternative <span class="ot">&lt;-</span> <span class="fu">add_hazard_intensity</span>(exposure, stack,</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>                                    <span class="at">output_col =</span> <span class="st">&quot;alternative_depth&quot;</span>,</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>                                    <span class="at">layer =</span> <span class="st">&quot;alternative&quot;</span>)</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>alternative<span class="sc">$</span>alternative_depth</span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="co">#&gt; [1]  0  5 10 20</span></span></code></pre></div>
+<div id="coordinate-reference-systems" class="section level3">
+<h3>Coordinate reference systems</h3>
+<p><code>sf</code> input carries its own CRS; it must not be overwritten
+with the default EPSG:4326 argument. Extraction temporarily transforms
+only the point geometry when needed, not the raster. The returned
+exposure stays in its original CRS.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>projected <span class="ot">&lt;-</span> <span class="fu">st_transform</span>(exposure, <span class="dv">28992</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>projected_result <span class="ot">&lt;-</span> projected <span class="sc">|&gt;</span></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>  <span class="fu">prepare_exposure</span>() <span class="sc">|&gt;</span></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>  <span class="fu">add_hazard_intensity</span>(flood, <span class="at">output_col =</span> <span class="st">&quot;flood_depth&quot;</span>)</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">st_crs</span>(projected_result) <span class="sc">==</span> <span class="fu">st_crs</span>(projected))</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>projected_result<span class="sc">$</span>flood_depth</span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="co">#&gt; [1] 0.0 0.5 1.0 2.0</span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co">#&gt; attr(,&quot;spatialrisk_hazard_metadata&quot;)</span></span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="co">#&gt; attr(,&quot;spatialrisk_hazard_metadata&quot;)$peril</span></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="co">#&gt; [1] &quot;flood&quot;</span></span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a><span class="co">#&gt; attr(,&quot;spatialrisk_hazard_metadata&quot;)$intensity_measure</span></span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a><span class="co">#&gt; [1] &quot;depth&quot;</span></span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a><span class="co">#&gt; attr(,&quot;spatialrisk_hazard_metadata&quot;)$unit</span></span>
+<span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a><span class="co">#&gt; [1] &quot;m&quot;</span></span>
+<span id="cb8-17"><a href="#cb8-17" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-18"><a href="#cb8-18" tabindex="-1"></a><span class="co">#&gt; attr(,&quot;spatialrisk_hazard_metadata&quot;)$scenario_id</span></span>
+<span id="cb8-19"><a href="#cb8-19" tabindex="-1"></a><span class="co">#&gt; [1] &quot;synthetic_flood_rp200&quot;</span></span>
+<span id="cb8-20"><a href="#cb8-20" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-21"><a href="#cb8-21" tabindex="-1"></a><span class="co">#&gt; attr(,&quot;spatialrisk_hazard_metadata&quot;)$return_period</span></span>
+<span id="cb8-22"><a href="#cb8-22" tabindex="-1"></a><span class="co">#&gt; [1] 200</span></span>
+<span id="cb8-23"><a href="#cb8-23" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-24"><a href="#cb8-24" tabindex="-1"></a><span class="co">#&gt; attr(,&quot;spatialrisk_hazard_metadata&quot;)$source</span></span>
+<span id="cb8-25"><a href="#cb8-25" tabindex="-1"></a><span class="co">#&gt; [1] &quot;Synthetic illustration&quot;</span></span>
+<span id="cb8-26"><a href="#cb8-26" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-27"><a href="#cb8-27" tabindex="-1"></a><span class="co">#&gt; attr(,&quot;spatialrisk_hazard_metadata&quot;)$date</span></span>
+<span id="cb8-28"><a href="#cb8-28" tabindex="-1"></a><span class="co">#&gt; NULL</span></span>
+<span id="cb8-29"><a href="#cb8-29" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-30"><a href="#cb8-30" tabindex="-1"></a><span class="co">#&gt; attr(,&quot;spatialrisk_hazard_metadata&quot;)$data_type</span></span>
+<span id="cb8-31"><a href="#cb8-31" tabindex="-1"></a><span class="co">#&gt; [1] &quot;continuous&quot;</span></span></code></pre></div>
+</div>
+</div>
+<div id="assign-geographical-risk-zones" class="section level2">
+<h2>Assign geographical risk zones</h2>
+<p>These synthetic zones could be replaced by user-supplied
+administrative, postcode or other reporting polygons. No proprietary
+boundaries are bundled.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>zone_rectangle <span class="ot">&lt;-</span> <span class="cf">function</span>(xmin, xmax) {</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>  <span class="fu">st_as_sfc</span>(<span class="fu">st_bbox</span>(<span class="fu">c</span>(<span class="at">xmin =</span> xmin, <span class="at">xmax =</span> xmax, <span class="at">ymin =</span> <span class="dv">53</span>, <span class="at">ymax =</span> <span class="dv">54</span>),</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>                     <span class="at">crs =</span> <span class="fu">st_crs</span>(<span class="dv">4326</span>)))</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>}</span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>zones <span class="ot">&lt;-</span> <span class="fu">st_sf</span>(<span class="at">code =</span> <span class="fu">c</span>(<span class="st">&quot;001&quot;</span>, <span class="st">&quot;002&quot;</span>),</span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a>               <span class="at">geometry =</span> <span class="fu">c</span>(<span class="fu">zone_rectangle</span>(<span class="dv">6</span>, <span class="fl">6.5</span>), <span class="fu">zone_rectangle</span>(<span class="fl">6.5</span>, <span class="dv">7</span>)))</span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a>result <span class="ot">&lt;-</span> result <span class="sc">|&gt;</span></span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a>  <span class="fu">add_risk_zone</span>(zones, <span class="at">zone_id =</span> <span class="st">&quot;code&quot;</span>, <span class="at">output_col =</span> <span class="st">&quot;reporting_zone&quot;</span>)</span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a>result<span class="sc">$</span>reporting_zone</span>
+<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a><span class="co">#&gt; [1] &quot;001&quot; &quot;002&quot; &quot;001&quot; &quot;002&quot;</span></span></code></pre></div>
+<p>Zone identifiers are character values, preserving supplied leading
+zeros. Unmatched points receive <code>NA</code>. A point intersecting
+different zone identifiers causes an error, including on shared
+boundaries: the function never duplicates exposures or chooses a zone
+silently. Features with the same identifier can represent parts of a
+single zone. A default boundary tolerance of <code>1e-7</code> metres
+protects against numerical rounding at polygon edges. Set
+<code>boundary_tolerance = 0</code> to use only the underlying
+<code>sf</code> intersection predicate.</p>
+</div>
+<div id="visualise-hazard-and-exposure" class="section level2">
+<h2>Visualise hazard and exposure</h2>
+<p>The map shows the synthetic raster, the reporting-zone division and
+the four insured locations. The locations remain in the same order as
+the portfolio.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="fu">plot</span>(r, <span class="at">col =</span> <span class="fu">hcl.colors</span>(<span class="dv">20</span>, <span class="st">&quot;Blues 3&quot;</span>, <span class="at">rev =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">&quot;Flood hazard and exposure locations&quot;</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">st_geometry</span>(zones), <span class="at">add =</span> <span class="cn">TRUE</span>, <span class="at">border =</span> <span class="st">&quot;grey40&quot;</span>, <span class="at">lwd =</span> <span class="dv">1</span>)</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">st_geometry</span>(result), <span class="at">add =</span> <span class="cn">TRUE</span>, <span class="at">pch =</span> <span class="dv">21</span>, <span class="at">bg =</span> <span class="st">&quot;white&quot;</span>, <span class="at">cex =</span> <span class="fl">1.2</span>)</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a><span class="fu">text</span>(result<span class="sc">$</span>lon, result<span class="sc">$</span>lat, <span class="at">labels =</span> result<span class="sc">$</span>exposure_id, <span class="at">pos =</span> <span class="dv">3</span>, <span class="at">cex =</span> <span class="fl">0.8</span>,</span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a>     <span class="at">col =</span> <span class="fu">ifelse</span>(result<span class="sc">$</span>flood_depth <span class="sc">&gt;=</span> <span class="dv">1</span>, <span class="st">&quot;white&quot;</span>, <span class="st">&quot;black&quot;</span>))</span></code></pre></div>
+<div class="float">
+<img role="img" aria-label="Synthetic flood depth in metres and exposure locations." src="data:image/png;base64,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FZfgx6NgBgEEEEDAogB9gCzikzUCCCCAAAII2BEgALLjTq4IIIAAAgggYFGAAMgiPlkjgAACCCCAgB0BAiA77uSKAAIIIIAAAhYFCIAs4pM1AggggAACCNgRIACy406uCCCAAAIIIGBRgADIIj5ZI4AAAggggIAdAQIgO+7kigACCCCAAAIWBQiALOKTNQIIIIAAAgjYESAAsuNOrggggAACCCBgUYAAyCI+WSOAAAIIIICAHQECIDvu5IoAAggggAACFgUIgCzikzUCCCCAAAII2BEgALLjTq4IIIAAAgggYFGAAMgiPlkjgAACCCCAgB0BAiA77uSKAAIIIIAAAhYFCIAs4pM1AggggAACCNgRIACy406uCCCAAAIIIGBRgADIIj5ZI4AAAggggIAdAQIgO+7kigACCCCAAAIWBQiALOKTNQIIIIAAAgjYESAAsuNOrggggAACCCBgUYAAyCI+WSOAAAIIIICAHQECIDvu5IoAAggggAACFgUIgCzikzUCCCCAAAII2BEgALLjTq4IIIAAAgggYFGAAMgiPlkjgAACCCCAgB0BAiA77uSKAAIIIIAAAhYFCIDHjHLOAAAIV0lEQVQs4pM1AggggAACCNgRIACy406uCCCAAAIIIGBRgADIIj5ZI4AAAggggIAdAQIgO+7kigACCCCAAAIWBQiALOKTNQIIIIAAAgjYESAAsuNOrggggAACCCBgUYAAyCI+WSOAAAIIIICAHQECIDvu5IoAAggggAACFgUIgCzikzUCCCCAAAII2BEgALLjTq4IIIAAAgggYFGAAMgiPlkjgAACCCCAgB0BAiA77uSKAAIIIIAAAhYFCIAs4pM1AggggAACCNgRIACy406uCCCAAAIIIGBRgADIIj5ZI4AAAggggIAdAQIgO+4JkevGjRvlww8/NHVdtmyZjB49Wp599lnJy8tLiPpTSQQQQACB+BVIid+iUTI/C8yYMUPmzJkjx44dk8suu0xWrlwpY8eOlUWLFsmqVatk9uzZfq4eZUcAAQQQ8LkAAZDPGzAeix8KhWT+/PmyZcsWKSgokLZt28qCBQukd+/eMmnSJOnWrZvk5uZKenp6PBafMiGAAAIIJIAAl8ASoJFtVLFGjRom24yMDJk5c6Z06NDBK4YGSElJSd57ZhBAAAEEEKhqAQKgqhZPgPw0uBk1apR07NhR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" alt="Synthetic flood depth in metres and exposure locations." />
+<div class="figcaption">Synthetic flood depth in metres and exposure
+locations.</div>
+</div>
+<p>The result works with existing <code>spatialrisk</code> reporting
+functions:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>zone_totals <span class="ot">&lt;-</span> <span class="fu">summarise_points_by_polygon</span>(zones, result, <span class="st">&quot;sum_insured&quot;</span>,</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>                                           <span class="at">outside =</span> <span class="st">&quot;ignore&quot;</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="fu">st_drop_geometry</span>(zone_totals)</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="co">#&gt;   code sum_insured_sum</span></span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="co">#&gt; 1  001           2e+05</span></span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a><span class="co">#&gt; 2  002           2e+05</span></span></code></pre></div>
+<p>An interactive exposure map is also available when
+<code>mapview</code> is installed:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">map_points</span>(result, <span class="at">value =</span> <span class="st">&quot;flood_depth&quot;</span>)</span></code></pre></div>
+</div>
+<div id="multiple-hazards-and-further-analysis" class="section level2">
+<h2>Multiple hazards and further analysis</h2>
+<p>Functions can be chained with different output names while keeping a
+normal <code>sf</code> dataset:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>hail <span class="ot">&lt;-</span> <span class="fu">hazard_layer</span>(r <span class="sc">*</span> <span class="dv">10</span>, <span class="st">&quot;hail&quot;</span>, <span class="st">&quot;diameter&quot;</span>, <span class="st">&quot;mm&quot;</span>,</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>                      <span class="at">source =</span> <span class="st">&quot;Synthetic illustration&quot;</span>)</span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>windstorm <span class="ot">&lt;-</span> <span class="fu">hazard_layer</span>(r <span class="sc">*</span> <span class="dv">20</span>, <span class="st">&quot;windstorm&quot;</span>, <span class="st">&quot;gust&quot;</span>, <span class="st">&quot;m/s&quot;</span>,</span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>                           <span class="at">source =</span> <span class="st">&quot;Synthetic illustration&quot;</span>)</span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a>multi_hazard <span class="ot">&lt;-</span> result <span class="sc">|&gt;</span></span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a>  <span class="fu">add_hazard_intensity</span>(hail, <span class="at">output_col =</span> <span class="st">&quot;hail_diameter&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a>  <span class="fu">add_hazard_intensity</span>(windstorm, <span class="at">output_col =</span> <span class="st">&quot;wind_speed&quot;</span>)</span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a><span class="fu">st_drop_geometry</span>(multi_hazard)[, <span class="fu">c</span>(<span class="st">&quot;exposure_id&quot;</span>, <span class="st">&quot;flood_depth&quot;</span>, <span class="st">&quot;hail_diameter&quot;</span>, <span class="st">&quot;wind_speed&quot;</span>)]</span>
+<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a><span class="co">#&gt;   exposure_id flood_depth hail_diameter wind_speed</span></span>
+<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a><span class="co">#&gt; 1           1         0.0             0          0</span></span>
+<span id="cb13-11"><a href="#cb13-11" tabindex="-1"></a><span class="co">#&gt; 2           2         0.5             5         10</span></span>
+<span id="cb13-12"><a href="#cb13-12" tabindex="-1"></a><span class="co">#&gt; 3           3         1.0            10         20</span></span>
+<span id="cb13-13"><a href="#cb13-13" tabindex="-1"></a><span class="co">#&gt; 4           4         2.0            20         40</span></span></code></pre></div>
+<p>Hazard intensity is not damage or insured loss. Vulnerability, policy
+terms, event dependence and reinsurance require additional modelling
+choices and are outside these building blocks. Large file-backed rasters
+can be queried without converting the raster to a table or resampling
+it; extraction is vectorised across the exposure locations.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
